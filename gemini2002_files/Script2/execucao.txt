@@ -1,0 +1,9 @@
+
+O Erro Detalhado: test_bareos_config_permissions
+O teste falhou ao validar as permissões de acesso do diretório /etc/bareos/bareos-dir.d/client/.
+
+Divergência de Valores: O teste esperava que o diretório tivesse a permissão octal 0750 (que em decimal é 488). No entanto, o sistema reportou o valor decimal 1512.
+
+O que significa o valor 1512: Esse valor decimal corresponde ao modo octal 2750.
+
+A Causa (Bit SetGID): O número 2 no início do modo octal (2750) indica que o bit setgid está ativo. Isso faz com que novos arquivos criados dentro dessa pasta herdem automaticamente o grupo do diretório pai (neste caso, o grupo bareos), em vez do grupo primário do usuário que criou o arquivo.

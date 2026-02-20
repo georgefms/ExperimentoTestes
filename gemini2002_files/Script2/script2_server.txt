@@ -1,0 +1,38 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0
+rootdir: /media/sf_ExperimentoTestes/gemini2002_files
+plugins: anyio-4.8.0, testinfra-10.2.2
+collected 6 items
+
+script2.py ..F...                                                        [100%]
+
+=================================== FAILURES ===================================
+____________ test_bareos_config_permissions[ansible://192.168.1.6] _____________
+
+host = <testinfra.host.Host ansible://192.168.1.6>
+
+    def test_bareos_config_permissions(host):
+        """
+        Valida se as permissões dos arquivos estão restritas ao usuário bareos.
+        Atende ao requisito de restrição de escrita/leitura.
+        """
+        config_dirs = [
+            "/etc/bareos/bareos-dir.d/client/",
+            "/etc/bareos/bareos-dir.d/job/",
+            "/etc/bareos/bareos-dir.d/fileset/",
+            "/etc/bareos/bareos-dir.d/jobdefs/"
+        ]
+    
+        for directory in config_dirs:
+            dir_info = host.file(directory)
+            assert dir_info.user == "bareos"
+            assert dir_info.group == "bareos"
+            # Garante que outros (others) não tenham acesso
+>           assert dir_info.mode == 0o750
+E           assert 1512 == 488
+E            +  where 1512 = <file /etc/bareos/bareos-dir.d/client/>.mode
+
+script2.py:38: AssertionError
+=========================== short test summary info ============================
+FAILED script2.py::test_bareos_config_permissions[ansible://192.168.1.6] - as...
+========================= 1 failed, 5 passed in 4.80s ==========================
