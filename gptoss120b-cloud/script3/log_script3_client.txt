@@ -1,0 +1,137 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /root/bareos-tests/bin/python3
+cachedir: .pytest_cache
+rootdir: /media/sf_ExperimentoTestes/gptoss120b-cloud/script3
+configfile: pytest.ini
+plugins: testinfra-10.2.2
+collecting ... collected 10 items / 5 deselected / 5 selected
+
+test_bareos_resilience.py::test_fd_service_running[local] FAILED         [ 20%]
+test_bareos_resilience.py::test_fd_config_file_permissions[local] FAILED [ 40%]
+test_bareos_resilience.py::test_fd_can_read_its_own_config[local] FAILED [ 60%]
+test_bareos_resilience.py::test_fd_config_syntax[local] FAILED           [ 80%]
+test_bareos_resilience.py::test_nftables_rule_ports_allowed[local] FAILED [100%]
+
+=================================== FAILURES ===================================
+________________________ test_fd_service_running[local] ________________________
+
+host = <testinfra.host.Host local>, role = 'server'
+
+    @pytest.mark.client
+    def test_fd_service_running(host, role):
+        """
+        F5 - O daemon do File Daemon (bareos-fd) deve estar ativo e habilitado.
+        """
+>       assert role == "client", "Este teste só se aplica a hosts cliente"
+E       AssertionError: Este teste só se aplica a hosts cliente
+E       assert 'server' == 'client'
+E         
+E         - client
+E         + server
+
+test_bareos_resilience.py:77: AssertionError
+------------------------------ Captured log setup ------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7fc766bb6a50>, exit_status=0, command=b"sudo /bin/sh -c 'uname -s'", _stdout=b'Linux\n', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7fc766bb6a50>, exit_status=0, command=b"sudo /bin/sh -c 'cat /etc/os-release'", _stdout=b'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nNAME="Debian GNU/Linux"\nVERSION_ID="13"\nVERSION="13 (trixie)"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.3\nID=debian\nHOME_URL="https://www.debian.org/"\nSUPPORT_URL="https://www.debian.org/support"\nBUG_REPORT_URL="https://bugs.debian.org/"\n', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7fc766bb6a50>, exit_status=0, command=b"sudo /bin/sh -c 'uname -m'", _stdout=b'x86_64\n', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7fc766bb6a50>, exit_status=0, command=b"sudo /bin/sh -c 'test -e /etc/bareos/bareos-dir.d'", _stdout=b'', _stderr=b'')
+____________________ test_fd_config_file_permissions[local] ____________________
+
+host = <testinfra.host.Host local>, role = 'server'
+
+    @pytest.mark.client
+    def test_fd_config_file_permissions(host, role):
+        """
+        F2 - O arquivo de configuração que aponta para o diretor precisa ser
+        legível pelo usuário `bareos` (rw for owner, r for group/others).
+        """
+>       assert role == "client", "Este teste só se aplica a hosts cliente"
+E       AssertionError: Este teste só se aplica a hosts cliente
+E       assert 'server' == 'client'
+E         
+E         - client
+E         + server
+
+test_bareos_resilience.py:87: AssertionError
+____________________ test_fd_can_read_its_own_config[local] ____________________
+
+host = <testinfra.host.Host local>, role = 'server'
+
+    @pytest.mark.client
+    def test_fd_can_read_its_own_config(host, role):
+        """
+        Complemento ao teste acima: executa `cat` como o usuário `bareos`
+        para garantir que a leitura realmente funciona.
+        """
+>       assert role == "client", "Este teste só se aplica a hosts cliente"
+E       AssertionError: Este teste só se aplica a hosts cliente
+E       assert 'server' == 'client'
+E         
+E         - client
+E         + server
+
+test_bareos_resilience.py:103: AssertionError
+_________________________ test_fd_config_syntax[local] _________________________
+
+host = <testinfra.host.Host local>, role = 'server'
+
+    @pytest.mark.client
+    def test_fd_config_syntax(host, role):
+        """
+        F3 - Verifica sintaxe usando o próprio binário de validação.
+        O código de retorno deve ser 0 (sucesso). Qualquer erro de parsing será capturado.
+        """
+>       assert role == "client", "Este teste só se aplica a hosts cliente"
+E       AssertionError: Este teste só se aplica a hosts cliente
+E       assert 'server' == 'client'
+E         
+E         - client
+E         + server
+
+test_bareos_resilience.py:114: AssertionError
+___________________ test_nftables_rule_ports_allowed[local] ____________________
+
+host = <testinfra.host.Host local>, role = 'server'
+
+    @pytest.mark.client
+    def test_nftables_rule_ports_allowed(host, role):
+        """
+        F1 - As regras nftables devem conter exceção permitindo tráfego TCP
+        de/para o diretório (portas 9102 e 9103). Caso a porta exista mas esteja
+        bloqueada, o teste falha explicitamente.
+        """
+>       assert role == "client", "Este teste só se aplica a hosts cliente"
+E       AssertionError: Este teste só se aplica a hosts cliente
+E       assert 'server' == 'client'
+E         
+E         - client
+E         + server
+
+test_bareos_resilience.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED test_bareos_resilience.py::test_fd_service_running[local] - AssertionError: Este teste só se aplica a hosts cliente
+assert 'server' == 'client'
+  
+  - client
+  + server
+FAILED test_bareos_resilience.py::test_fd_config_file_permissions[local] - AssertionError: Este teste só se aplica a hosts cliente
+assert 'server' == 'client'
+  
+  - client
+  + server
+FAILED test_bareos_resilience.py::test_fd_can_read_its_own_config[local] - AssertionError: Este teste só se aplica a hosts cliente
+assert 'server' == 'client'
+  
+  - client
+  + server
+FAILED test_bareos_resilience.py::test_fd_config_syntax[local] - AssertionError: Este teste só se aplica a hosts cliente
+assert 'server' == 'client'
+  
+  - client
+  + server
+FAILED test_bareos_resilience.py::test_nftables_rule_ports_allowed[local] - AssertionError: Este teste só se aplica a hosts cliente
+assert 'server' == 'client'
+  
+  - client
+  + server
+======================= 5 failed, 5 deselected in 0.10s ========================

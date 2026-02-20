@@ -1,0 +1,464 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /root/bareos-tests/bin/python3
+cachedir: .pytest_cache
+rootdir: /media/sf_ExperimentoTestes/gptoss120b-cloud/script2
+plugins: testinfra-10.2.2
+collecting ... collected 10 items
+
+tests/test_client_config.py::test_director_communication_files FAILED    [ 10%]
+tests/test_server_config.py::test_number_of_client_fd_files FAILED       [ 20%]
+tests/test_server_config.py::test_number_of_job_files FAILED             [ 30%]
+tests/test_server_config.py::test_number_of_fileset_files FAILED         [ 40%]
+tests/test_server_config.py::test_number_of_jobdefs_files FAILED         [ 50%]
+tests/test_server_config.py::test_configuration_files[/etc/bareos/bareos-dir.d/client-placeholder_map0] FAILED [ 60%]
+tests/test_server_config.py::test_configuration_files[/etc/bareos/bareos-dir.d/job-placeholder_map1] FAILED [ 70%]
+tests/test_server_config.py::test_configuration_files[/etc/bareos/bareos-dir.d/fileset-placeholder_map2] FAILED [ 80%]
+tests/test_server_config.py::test_configuration_files[/etc/bareos/bareos-dir.d/jobdefs-placeholder_map3] FAILED [ 90%]
+tests/test_server_config.py::test_fileset_contains_correct_path FAILED   [100%]
+
+=================================== FAILURES ===================================
+______________________ test_director_communication_files _______________________
+
+host = <testinfra.host.Host local>
+
+    def test_director_communication_files(host):
+        """
+        Cada cliente deve possuir, dentro de
+        ``/etc/bareos/bareos-fd.d/director/``, o(s) arquivo(s) de
+        comunicação com o director (bareos‑dir.conf, bareos‑mon.conf, …).
+    
+        O teste garante:
+        * existência;
+        * dono/permissões corretas;
+        * presença do nome de identidade (hostname‑fd) no conteúdo.
+        """
+        conf_dir = "/etc/bareos/bareos-fd.d/director"
+        if not host.file(conf_dir).exists:
+            pytest.skip(f"Diretório {conf_dir} não existe neste host")
+    
+        files = host.check_output(
+            f"ls -1 {conf_dir}/*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_client_config.py:33: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'uname -s', _stdout=b'Linux\n', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'cat /etc/os-release', _stdout=b'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nNAME="Debian GNU/Linux"\nVERSION_ID="13"\nVERSION="13 (trixie)"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.3\nID=debian\nHOME_URL="https://www.debian.org/"\nSUPPORT_URL="https://www.debian.org/support"\nBUG_REPORT_URL="https://bugs.debian.org/"\n', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'uname -m', _stdout=b'x86_64\n', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-fd.d/director', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-fd.d/director/*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-fd.d/director/bareos-dir.conf\n/etc/bareos/bareos-fd.d/director/bareos-mon.conf\n', _stderr=b'')
+________________________ test_number_of_client_fd_files ________________________
+
+host = <testinfra.host.Host local>
+inventory = {'_meta': {'hostvars': {'192.168.1.6': {'ansible_user': 'ansible_admin'}, '192.168.1.7': {'agenda': 'Config', 'agendaB...motas', 'server-bareos']}, 'maquinas_remotas': {'hosts': ['192.168.1.7']}, 'server-bareos': {'hosts': ['192.168.1.6']}}
+
+    def test_number_of_client_fd_files(host, inventory):
+        """
+        Cada cliente deve gerar **um** arquivo ``*-fd.conf`` dentro de
+        ``/etc/bareos/bareos-dir.d/client``.
+        """
+        client_dir = "/etc/bareos/bareos-dir.d/client"
+        if not host.file(client_dir).exists:
+            pytest.skip(f"Diretório {client_dir} inexistente neste host")
+    
+        files = host.check_output(
+            f"ls -1 {client_dir}/*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:55: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/client', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/client/*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/client/bareos-fd.conf\n/etc/bareos/bareos-dir.d/client/vbox-node01-fd.conf\n', _stderr=b'')
+___________________________ test_number_of_job_files ___________________________
+
+host = <testinfra.host.Host local>
+inventory = {'_meta': {'hostvars': {'192.168.1.6': {'ansible_user': 'ansible_admin'}, '192.168.1.7': {'agenda': 'Config', 'agendaB...motas', 'server-bareos']}, 'maquinas_remotas': {'hosts': ['192.168.1.7']}, 'server-bareos': {'hosts': ['192.168.1.6']}}
+
+    def test_number_of_job_files(host, inventory):
+        """
+        Cada cliente tem **um** job normal +, opcionalmente, um job “BD”.
+        """
+        job_dir = "/etc/bareos/bareos-dir.d/job"
+        if not host.file(job_dir).exists:
+            pytest.skip(f"Diretório {job_dir} inexistente neste host")
+    
+        files = host.check_output(
+            f"ls -1 {job_dir}/job*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:74: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/job', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/job/job*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/job/jobvbox-node01Config.conf\n', _stderr=b'')
+_________________________ test_number_of_fileset_files _________________________
+
+host = <testinfra.host.Host local>
+inventory = {'_meta': {'hostvars': {'192.168.1.6': {'ansible_user': 'ansible_admin'}, '192.168.1.7': {'agenda': 'Config', 'agendaB...motas', 'server-bareos']}, 'maquinas_remotas': {'hosts': ['192.168.1.7']}, 'server-bareos': {'hosts': ['192.168.1.6']}}
+
+    def test_number_of_fileset_files(host, inventory):
+        fileset_dir = "/etc/bareos/bareos-dir.d/fileset"
+        if not host.file(fileset_dir).exists:
+            pytest.skip(f"Diretório {fileset_dir} inexistente neste host")
+    
+        files = host.check_output(
+            f"ls -1 {fileset_dir}/File*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:99: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/fileset', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/fileset/File*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/fileset/Filevbox-node01Config.conf\n', _stderr=b'')
+_________________________ test_number_of_jobdefs_files _________________________
+
+host = <testinfra.host.Host local>
+inventory = {'_meta': {'hostvars': {'192.168.1.6': {'ansible_user': 'ansible_admin'}, '192.168.1.7': {'agenda': 'Config', 'agendaB...motas', 'server-bareos']}, 'maquinas_remotas': {'hosts': ['192.168.1.7']}, 'server-bareos': {'hosts': ['192.168.1.6']}}
+
+    def test_number_of_jobdefs_files(host, inventory):
+        jobdefs_dir = "/etc/bareos/bareos-dir.d/jobdefs"
+        if not host.file(jobdefs_dir).exists:
+            pytest.skip(f"Diretório {jobdefs_dir} inexistente neste host")
+    
+        files = host.check_output(
+            f"ls -1 {jobdefs_dir}/Default*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:115: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/jobdefs', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/jobdefs/Default*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/jobdefs/DefaultJob.conf\n/etc/bareos/bareos-dir.d/jobdefs/Defaultvbox-node01Config.conf\n', _stderr=b'')
+__ test_configuration_files[/etc/bareos/bareos-dir.d/client-placeholder_map0] __
+
+host = <testinfra.host.Host local>, subdir = '/etc/bareos/bareos-dir.d/client'
+placeholder_map = {'address_regex': 'Address\\s*=\\s*"[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+"', 'client_regex': 'Client\\s*=\\s*".+?-fd"', 'placeholders': ['default-fd', '10.222.1.141']}
+
+    @pytest.mark.parametrize(
+        "subdir, placeholder_map",
+        [
+            # ---------------- client‑fd ----------------
+            (
+                "/etc/bareos/bareos-dir.d/client",
+                {
+                    "placeholders": ["default-fd", "10.222.1.141"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "address_regex": r'Address\s*=\s*"[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"',
+                },
+            ),
+            # ---------------- job (normal) ----------------
+            (
+                "/etc/bareos/bareos-dir.d/job",
+                {
+                    "placeholders": ["client-fd", "client"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "name_regex": r'Name\s*=\s*".+?"',
+                    "agenda_regex": r'Schedule\s*=\s*".+?"',
+                },
+            ),
+            # ---------------- fileset ----------------
+            (
+                "/etc/bareos/bareos-dir.d/fileset",
+                {
+                    "placeholders": ["client", r'"/path"'],
+                    "fileset_regex": r'FileSet\s*{[^}]*}',
+                    # a regex que procura o caminho que deve ter sido inserido
+                    "path_regex": r'File\s*=\s*".+?"',
+                },
+            ),
+            # ---------------- jobdefs (normal) ----------------
+            (
+                "/etc/bareos/bareos-dir.d/jobdefs",
+                {
+                    "placeholders": ["client-fd", "client", "mod"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "name_regex": r'Name\s*=\s*".+?"',
+                    "schedule_regex": r'Schedule\s*=\s*".+?"',
+                },
+            ),
+        ],
+    )
+    def test_configuration_files(host, subdir, placeholder_map):
+        """
+        Para *todos* os arquivos dentro do diretório indicado:
+        *  verifica dono/permissões;
+        *  garante que os placeholders foram removidos;
+        *  garante a presença de expressões‑chave esperadas;
+        *  valida que as chaves `{}` estão balanceadas.
+        """
+        if not host.file(subdir).exists:
+            pytest.skip(f"Diretório {subdir} não existe neste host")
+    
+        files = host.check_output(
+            f"ls -1 {subdir}/*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:192: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/client', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/client/*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/client/bareos-fd.conf\n/etc/bareos/bareos-dir.d/client/vbox-node01-fd.conf\n', _stderr=b'')
+___ test_configuration_files[/etc/bareos/bareos-dir.d/job-placeholder_map1] ____
+
+host = <testinfra.host.Host local>, subdir = '/etc/bareos/bareos-dir.d/job'
+placeholder_map = {'agenda_regex': 'Schedule\\s*=\\s*".+?"', 'client_regex': 'Client\\s*=\\s*".+?-fd"', 'name_regex': 'Name\\s*=\\s*".+?"', 'placeholders': ['client-fd', 'client']}
+
+    @pytest.mark.parametrize(
+        "subdir, placeholder_map",
+        [
+            # ---------------- client‑fd ----------------
+            (
+                "/etc/bareos/bareos-dir.d/client",
+                {
+                    "placeholders": ["default-fd", "10.222.1.141"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "address_regex": r'Address\s*=\s*"[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"',
+                },
+            ),
+            # ---------------- job (normal) ----------------
+            (
+                "/etc/bareos/bareos-dir.d/job",
+                {
+                    "placeholders": ["client-fd", "client"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "name_regex": r'Name\s*=\s*".+?"',
+                    "agenda_regex": r'Schedule\s*=\s*".+?"',
+                },
+            ),
+            # ---------------- fileset ----------------
+            (
+                "/etc/bareos/bareos-dir.d/fileset",
+                {
+                    "placeholders": ["client", r'"/path"'],
+                    "fileset_regex": r'FileSet\s*{[^}]*}',
+                    # a regex que procura o caminho que deve ter sido inserido
+                    "path_regex": r'File\s*=\s*".+?"',
+                },
+            ),
+            # ---------------- jobdefs (normal) ----------------
+            (
+                "/etc/bareos/bareos-dir.d/jobdefs",
+                {
+                    "placeholders": ["client-fd", "client", "mod"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "name_regex": r'Name\s*=\s*".+?"',
+                    "schedule_regex": r'Schedule\s*=\s*".+?"',
+                },
+            ),
+        ],
+    )
+    def test_configuration_files(host, subdir, placeholder_map):
+        """
+        Para *todos* os arquivos dentro do diretório indicado:
+        *  verifica dono/permissões;
+        *  garante que os placeholders foram removidos;
+        *  garante a presença de expressões‑chave esperadas;
+        *  valida que as chaves `{}` estão balanceadas.
+        """
+        if not host.file(subdir).exists:
+            pytest.skip(f"Diretório {subdir} não existe neste host")
+    
+        files = host.check_output(
+            f"ls -1 {subdir}/*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:192: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/job', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/job/*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/job/backup-bareos-fd.conf\n/etc/bareos/bareos-dir.d/job/BackupCatalog.conf\n/etc/bareos/bareos-dir.d/job/jobvbox-node01Config.conf\n/etc/bareos/bareos-dir.d/job/RestoreFiles.conf\n', _stderr=b'')
+_ test_configuration_files[/etc/bareos/bareos-dir.d/fileset-placeholder_map2] __
+
+host = <testinfra.host.Host local>, subdir = '/etc/bareos/bareos-dir.d/fileset'
+placeholder_map = {'fileset_regex': 'FileSet\\s*{[^}]*}', 'path_regex': 'File\\s*=\\s*".+?"', 'placeholders': ['client', '"/path"']}
+
+    @pytest.mark.parametrize(
+        "subdir, placeholder_map",
+        [
+            # ---------------- client‑fd ----------------
+            (
+                "/etc/bareos/bareos-dir.d/client",
+                {
+                    "placeholders": ["default-fd", "10.222.1.141"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "address_regex": r'Address\s*=\s*"[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"',
+                },
+            ),
+            # ---------------- job (normal) ----------------
+            (
+                "/etc/bareos/bareos-dir.d/job",
+                {
+                    "placeholders": ["client-fd", "client"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "name_regex": r'Name\s*=\s*".+?"',
+                    "agenda_regex": r'Schedule\s*=\s*".+?"',
+                },
+            ),
+            # ---------------- fileset ----------------
+            (
+                "/etc/bareos/bareos-dir.d/fileset",
+                {
+                    "placeholders": ["client", r'"/path"'],
+                    "fileset_regex": r'FileSet\s*{[^}]*}',
+                    # a regex que procura o caminho que deve ter sido inserido
+                    "path_regex": r'File\s*=\s*".+?"',
+                },
+            ),
+            # ---------------- jobdefs (normal) ----------------
+            (
+                "/etc/bareos/bareos-dir.d/jobdefs",
+                {
+                    "placeholders": ["client-fd", "client", "mod"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "name_regex": r'Name\s*=\s*".+?"',
+                    "schedule_regex": r'Schedule\s*=\s*".+?"',
+                },
+            ),
+        ],
+    )
+    def test_configuration_files(host, subdir, placeholder_map):
+        """
+        Para *todos* os arquivos dentro do diretório indicado:
+        *  verifica dono/permissões;
+        *  garante que os placeholders foram removidos;
+        *  garante a presença de expressões‑chave esperadas;
+        *  valida que as chaves `{}` estão balanceadas.
+        """
+        if not host.file(subdir).exists:
+            pytest.skip(f"Diretório {subdir} não existe neste host")
+    
+        files = host.check_output(
+            f"ls -1 {subdir}/*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:192: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/fileset', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/fileset/*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/fileset/Catalog.conf\n/etc/bareos/bareos-dir.d/fileset/Filevbox-node01Config.conf\n/etc/bareos/bareos-dir.d/fileset/LinuxAll.conf\n/etc/bareos/bareos-dir.d/fileset/SelfTest.conf\n/etc/bareos/bareos-dir.d/fileset/Windows All Drives.conf\n', _stderr=b'')
+_ test_configuration_files[/etc/bareos/bareos-dir.d/jobdefs-placeholder_map3] __
+
+host = <testinfra.host.Host local>, subdir = '/etc/bareos/bareos-dir.d/jobdefs'
+placeholder_map = {'client_regex': 'Client\\s*=\\s*".+?-fd"', 'name_regex': 'Name\\s*=\\s*".+?"', 'placeholders': ['client-fd', 'client', 'mod'], 'schedule_regex': 'Schedule\\s*=\\s*".+?"'}
+
+    @pytest.mark.parametrize(
+        "subdir, placeholder_map",
+        [
+            # ---------------- client‑fd ----------------
+            (
+                "/etc/bareos/bareos-dir.d/client",
+                {
+                    "placeholders": ["default-fd", "10.222.1.141"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "address_regex": r'Address\s*=\s*"[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+"',
+                },
+            ),
+            # ---------------- job (normal) ----------------
+            (
+                "/etc/bareos/bareos-dir.d/job",
+                {
+                    "placeholders": ["client-fd", "client"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "name_regex": r'Name\s*=\s*".+?"',
+                    "agenda_regex": r'Schedule\s*=\s*".+?"',
+                },
+            ),
+            # ---------------- fileset ----------------
+            (
+                "/etc/bareos/bareos-dir.d/fileset",
+                {
+                    "placeholders": ["client", r'"/path"'],
+                    "fileset_regex": r'FileSet\s*{[^}]*}',
+                    # a regex que procura o caminho que deve ter sido inserido
+                    "path_regex": r'File\s*=\s*".+?"',
+                },
+            ),
+            # ---------------- jobdefs (normal) ----------------
+            (
+                "/etc/bareos/bareos-dir.d/jobdefs",
+                {
+                    "placeholders": ["client-fd", "client", "mod"],
+                    "client_regex": r'Client\s*=\s*".+?-fd"',
+                    "name_regex": r'Name\s*=\s*".+?"',
+                    "schedule_regex": r'Schedule\s*=\s*".+?"',
+                },
+            ),
+        ],
+    )
+    def test_configuration_files(host, subdir, placeholder_map):
+        """
+        Para *todos* os arquivos dentro do diretório indicado:
+        *  verifica dono/permissões;
+        *  garante que os placeholders foram removidos;
+        *  garante a presença de expressões‑chave esperadas;
+        *  valida que as chaves `{}` estão balanceadas.
+        """
+        if not host.file(subdir).exists:
+            pytest.skip(f"Diretório {subdir} não existe neste host")
+    
+        files = host.check_output(
+            f"ls -1 {subdir}/*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:192: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/jobdefs', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/jobdefs/*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/jobdefs/DefaultJob.conf\n/etc/bareos/bareos-dir.d/jobdefs/Defaultvbox-node01Config.conf\n', _stderr=b'')
+______________________ test_fileset_contains_correct_path ______________________
+
+host = <testinfra.host.Host local>
+hostvars = {'192.168.1.6': {'ansible_user': 'ansible_admin'}, '192.168.1.7': {'agenda': 'Config', 'agendaBD': '', 'ansible_user': 'ansible_admin', 'file_set': '/etc', ...}}
+
+    def test_fileset_contains_correct_path(host, hostvars):
+        """
+        Cada fileset deve conter o caminho ``file_set`` definido no inventário.
+        Ex.:  file_set='"/etc"'  → a linha deve ter  File = "/etc"
+        """
+        fileset_dir = "/etc/bareos/bareos-dir.d/fileset"
+        if not host.file(fileset_dir).exists:
+            pytest.skip(f"Diretório {fileset_dir} não existe neste host")
+    
+        files = host.check_output(
+            f"ls -1 {fileset_dir}/File*.conf 2>/dev/null || true",
+            warn=True,
+>       ).stdout.splitlines()
+          ^^^^^^
+E       AttributeError: 'str' object has no attribute 'stdout'
+
+tests/test_server_config.py:239: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'test -e /etc/bareos/bareos-dir.d/fileset', _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f323cb2a270>, exit_status=0, command=b'ls -1 /etc/bareos/bareos-dir.d/fileset/File*.conf 2>/dev/null || true', _stdout=b'/etc/bareos/bareos-dir.d/fileset/Filevbox-node01Config.conf\n', _stderr=b'')
+=========================== short test summary info ============================
+FAILED tests/test_client_config.py::test_director_communication_files - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_number_of_client_fd_files - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_number_of_job_files - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_number_of_fileset_files - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_number_of_jobdefs_files - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_configuration_files[/etc/bareos/bareos-dir.d/client-placeholder_map0] - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_configuration_files[/etc/bareos/bareos-dir.d/job-placeholder_map1] - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_configuration_files[/etc/bareos/bareos-dir.d/fileset-placeholder_map2] - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_configuration_files[/etc/bareos/bareos-dir.d/jobdefs-placeholder_map3] - AttributeError: 'str' object has no attribute 'stdout'
+FAILED tests/test_server_config.py::test_fileset_contains_correct_path - AttributeError: 'str' object has no attribute 'stdout'
+============================== 10 failed in 0.40s ==============================

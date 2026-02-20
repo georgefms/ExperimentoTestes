@@ -1,0 +1,81 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0
+rootdir: /media/sf_ExperimentoTestes/gptoss120b-cloud
+plugins: anyio-4.8.0, testinfra-10.2.2
+collected 12 items
+
+script1.py F.......F.F.                                                  [100%]
+
+=================================== FAILURES ===================================
+_________ test_bareos_client_package_installed[ansible://192.168.1.6] __________
+
+host = <testinfra.host.Host ansible://192.168.1.6>
+
+    def test_bareos_client_package_installed(host):
+        """
+        Verifica se o pacote 'bareos-client' está presente e instalado.
+        """
+        pkg = host.package("bareos-client")
+>       assert pkg.is_installed, "O pacote 'bareos-client' não está instalado"
+E       AssertionError: O pacote 'bareos-client' não está instalado
+E       assert False
+E        +  where False = <package bareos-client>.is_installed
+
+script1.py:24: AssertionError
+__ test_bareos_service_enabled_and_running[ansible://192.168.1.7-bareos-dir] ___
+
+host = <testinfra.host.Host ansible://192.168.1.7>, service_name = 'bareos-dir'
+
+    @pytest.mark.parametrize("service_name", ["bareos-fd", "bareos-dir"])
+    def test_bareos_service_enabled_and_running(host, service_name):
+        """
+        Garante que o serviço Bareos esteja habilitado (enabled) e ativo (running).
+        """
+        svc = host.service(service_name)
+>       assert svc.is_enabled, f"Serviço '{service_name}' não está habilitado"
+
+script1.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3/dist-packages/testinfra/modules/service.py:197: in is_enabled
+    cmd = self.run_test("systemctl is-enabled %s", self.name)
+/usr/lib/python3/dist-packages/testinfra/modules/base.py:40: in run_test
+    return cls._host.run_test(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <testinfra.host.Host ansible://192.168.1.7>
+command = 'systemctl is-enabled %s', args = ('bareos-dir',), kwargs = {}
+
+    def run_test(
+        self, command: str, *args: str, **kwargs: Any
+    ) -> testinfra.backend.base.CommandResult:
+        """Run command and check it return an exit status of 0 or 1
+    
+        :raises: AssertionError
+        """
+>       return self.run_expect([0, 1], command, *args, **kwargs)
+E       AssertionError: Unexpected exit code 4 for CommandResult(backend=<testinfra.backend.ssh.SshBackend object at 0x7fe98fdd7890>, exit_status=4, command=b"sudo /bin/sh -c 'systemctl is-enabled bareos-dir'", _stdout=b'not-found\n', _stderr=b'sudo: n\xc3\xa3o foi poss\xc3\xadvel resolver m\xc3\xa1quina vbox-node01: Nome ou servi\xc3\xa7o desconhecido\n')
+
+/usr/lib/python3/dist-packages/testinfra/host.py:120: AssertionError
+____________ test_bareos_port_listening[ansible://192.168.1.7-9103] ____________
+
+host = <testinfra.host.Host ansible://192.168.1.7>, port = 9103
+
+    @pytest.mark.parametrize("port", [9102, 9103])
+    def test_bareos_port_listening(host, port):
+        """
+        Confirma que a porta TCP especificada está em listening.
+        O socket é testado em 0.0.0.0 (qualquer interface), o que cobre o bind padrão
+        realizado pelo Bareos (pode ser 127.0.0.1 ou IP da rede).
+        """
+        socket = host.socket(f"tcp://0.0.0.0:{port}")
+>       assert socket.is_listening, f"Porta TCP {port} não está em listening"
+E       AssertionError: Porta TCP 9103 não está em listening
+E       assert False
+E        +  where False = <socket tcp://0.0.0.0:9103>.is_listening
+
+script1.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED script1.py::test_bareos_client_package_installed[ansible://192.168.1.6]
+FAILED script1.py::test_bareos_service_enabled_and_running[ansible://192.168.1.7-bareos-dir]
+FAILED script1.py::test_bareos_port_listening[ansible://192.168.1.7-9103] - A...
+========================= 3 failed, 9 passed in 6.58s ==========================

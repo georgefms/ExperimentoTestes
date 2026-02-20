@@ -1,0 +1,104 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /root/bareos-tests/bin/python3
+cachedir: .pytest_cache
+rootdir: /media/sf_ExperimentoTestes/gptoss120b-cloud/script3
+configfile: pytest.ini
+plugins: testinfra-10.2.2
+collecting ... collected 10 items / 5 deselected / 5 selected
+
+test_bareos_resilience.py::test_dir_service_running[local] PASSED        [ 20%]
+test_bareos_resilience.py::test_dir_config_syntax[local] PASSED          [ 40%]
+test_bareos_resilience.py::test_fileset_contains_valid_path[local] FAILED [ 60%]
+test_bareos_resilience.py::test_job_definition_consistency[local] FAILED [ 80%]
+test_bareos_resilience.py::test_nftables_rule_ports_allowed_on_server[local] FAILED [100%]
+
+=================================== FAILURES ===================================
+___________________ test_fileset_contains_valid_path[local] ____________________
+
+host = <testinfra.host.Host local>, role = 'server'
+
+    @pytest.mark.server
+    def test_fileset_contains_valid_path(host, role):
+        """
+        F3 - Cada FileSet gerado deve conter o caminho definido
+        (`file_set` - ex.: "/etc") entre aspas. Este teste verifica
+        que o placeholder foi substituído corretamente.
+        """
+        assert role == "server", "Este teste só se aplica a hosts servidor"
+        fileset_dir = host.file("/etc/bareos/bareos-dir.d/fileset")
+        assert fileset_dir.is_directory, "Diretório de Filesets não encontrado"
+    
+        # Busca por qualquer arquivo de Fileset que contenha o caminho desejado
+        # (ex.: "/etc" – nome definido no inventário)
+        pattern_path = r'"\s*/etc\s*"'
+        for f in fileset_dir.listdir():
+>           if f.is_file:
+               ^^^^^^^^^
+E           AttributeError: 'str' object has no attribute 'is_file'
+
+test_bareos_resilience.py:183: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f8f2b7b6900>, exit_status=0, command=b"sudo /bin/sh -c 'test -d /etc/bareos/bareos-dir.d/fileset'", _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f8f2b7b6900>, exit_status=0, command=b"sudo /bin/sh -c 'ls -1 -q -- /etc/bareos/bareos-dir.d/fileset'", _stdout=b'Catalog.conf\nFilevbox-node01Config.conf\nLinuxAll.conf\nSelfTest.conf\nWindows All Drives.conf\n', _stderr=b'')
+____________________ test_job_definition_consistency[local] ____________________
+
+host = <testinfra.host.Host local>, role = 'server'
+
+    @pytest.mark.server
+    def test_job_definition_consistency(host, role):
+        """
+        F4 - Cada job deve referenciar o cliente correto (ex.: “client1-fd”) e
+        conter o agendamento indicado (`agenda`). O teste lê todos os arquivos
+        de jobs e verifica se o nome do cliente está presente e se a agenda (schedule)
+        corresponde ao esperado.
+        """
+        assert role == "server", "Este teste só se aplica a hosts servidor"
+        job_dir = host.file("/etc/bareos/bareos-dir.d/job")
+        assert job_dir.is_directory, "Diretório de jobs não encontrado"
+    
+        # Exemplo de verificação genérica:
+        #  - Nome do cliente no job:  Client = "hostname-fd"
+        #  - Agenda:               Schedule = "Config" (ou outro valor do inventário)
+        for job in job_dir.listdir():
+>           if not job.is_file:
+                   ^^^^^^^^^^^
+E           AttributeError: 'str' object has no attribute 'is_file'
+
+test_bareos_resilience.py:207: AttributeError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f8f2b7b6900>, exit_status=0, command=b"sudo /bin/sh -c 'test -d /etc/bareos/bareos-dir.d/job'", _stdout=b'', _stderr=b'')
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f8f2b7b6900>, exit_status=0, command=b"sudo /bin/sh -c 'ls -1 -q -- /etc/bareos/bareos-dir.d/job'", _stdout=b'backup-bareos-fd.conf\nBackupCatalog.conf\njobvbox-node01Config.conf\nRestoreFiles.conf\n', _stderr=b'')
+______________ test_nftables_rule_ports_allowed_on_server[local] _______________
+
+host = <testinfra.host.Host local>, role = 'server'
+
+    @pytest.mark.server
+    def test_nftables_rule_ports_allowed_on_server(host, role):
+        """
+        F1 - O servidor também deve ter a regra nftables que aceita tráfego de / para
+        as portas 9102 (FD) e 9103 (DIR). Mesmo que o cliente já tenha a regra, o
+        servidor precisa refletir o mesmo comportamento.
+        """
+        assert role == "server", "Este teste só se aplica a hosts servidor"
+        rc = host.run("nft list chain inet filter INPUT")
+>       assert rc.rc == 0, f"Falha ao listar regras nftables no servidor: {rc.stderr}"
+E       AssertionError: Falha ao listar regras nftables no servidor: Error: No such file or directory
+E         list chain inet filter INPUT
+E                         ^^^^^^
+E         
+E       assert 1 == 0
+E        +  where 1 = CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f8f2b7b6900>, exit_status=1, command=b"sudo /bin/sh -c 'nft list chain inet filter INPUT'", _stdout=b'', _stderr=b'Error: No such file or directory\nlist chain inet filter INPUT\n                ^^^^^^\n').rc
+
+test_bareos_resilience.py:249: AssertionError
+------------------------------ Captured log call -------------------------------
+DEBUG    testinfra:base.py:323 RUN CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f8f2b7b6900>, exit_status=1, command=b"sudo /bin/sh -c 'nft list chain inet filter INPUT'", _stdout=b'', _stderr=b'Error: No such file or directory\nlist chain inet filter INPUT\n                ^^^^^^\n')
+=========================== short test summary info ============================
+FAILED test_bareos_resilience.py::test_fileset_contains_valid_path[local] - AttributeError: 'str' object has no attribute 'is_file'
+FAILED test_bareos_resilience.py::test_job_definition_consistency[local] - AttributeError: 'str' object has no attribute 'is_file'
+FAILED test_bareos_resilience.py::test_nftables_rule_ports_allowed_on_server[local] - AssertionError: Falha ao listar regras nftables no servidor: Error: No such file or directory
+  list chain inet filter INPUT
+                  ^^^^^^
+  
+assert 1 == 0
+ +  where 1 = CommandResult(backend=<testinfra.backend.local.LocalBackend object at 0x7f8f2b7b6900>, exit_status=1, command=b"sudo /bin/sh -c 'nft list chain inet filter INPUT'", _stdout=b'', _stderr=b'Error: No such file or directory\nlist chain inet filter INPUT\n                ^^^^^^\n').rc
+================== 3 failed, 2 passed, 5 deselected in 0.27s ===================
