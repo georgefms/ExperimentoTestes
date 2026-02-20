@@ -1,0 +1,9 @@
+
+O Erro Detalhado: test_fileset_path_injection
+Diferente dos erros anteriores que eram falhas de afirmação (AssertionError), este foi um Erro de Atributo (AttributeError).
+
+A Causa Técnica: No código do teste, você tentou utilizar o método .list() em um objeto do tipo host.file().
+
+O Problema: O objeto GNUFile do Testinfra (retornado por host.file()) não possui um atributo chamado list. No Python, isso significa que você chamou uma função que não existe para esse tipo de objeto.
+
+A Intenção do Código: Pelo log, o objetivo era listar os arquivos dentro do diretório /etc/bareos/bareos-dir.d/fileset/ para verificar se a "Task 23" injetou o caminho corretamente, mas a sintaxe usada foi inválida para a biblioteca.

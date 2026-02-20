@@ -1,0 +1,181 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0
+rootdir: /media/sf_ExperimentoTestes/gemini2002_files
+plugins: anyio-4.8.0, testinfra-10.2.2
+collected 14 items
+
+script3.py FF...F..FFFFF.                                                [100%]
+
+=================================== FAILURES ===================================
+___________ test_bareos_fd_service_and_perms[ansible://192.168.1.6] ____________
+
+host = <testinfra.host.Host ansible://192.168.1.6>
+
+    def test_bareos_fd_service_and_perms(host):
+        """
+        Testa se o serviço roda E se tem permissão de leitura na config.
+        Injeção de falha: Bareos rodando mas sem acesso ao arquivo (Task 7).
+        """
+        service = host.service("bareos-fd")
+        conf_file = host.file("/etc/bareos/bareos-fd.d/director/bareos-dir.conf")
+    
+        assert service.is_running
+        assert service.is_enabled
+        assert conf_file.exists
+>       assert conf_file.user == "bareos"
+E       AssertionError: assert 'root' == 'bareos'
+E         
+E         - bareos
+E         + root
+
+script3.py:16: AssertionError
+___________ test_nftables_communication_rule[ansible://192.168.1.6] ____________
+
+host = <testinfra.host.Host ansible://192.168.1.6>
+
+    def test_nftables_communication_rule(host):
+        """
+        Valida se a regra do nftables (Task 8) está realmente ativa para o IP do Servidor.
+        """
+        # IP do server-bareos definido no inventário
+        server_ip = "192.168.1.6"
+        ruleset = host.check_output("nft list ruleset")
+    
+        # Verifica se existe a regra permitindo o tráfego vindo especificamente do servidor
+>       assert f"ip saddr {server_ip}" in ruleset
+E       AssertionError: assert 'ip saddr 192.168.1.6' in ''
+
+script3.py:29: AssertionError
+______________ test_fileset_path_injection[ansible://192.168.1.6] ______________
+
+host = <testinfra.host.Host ansible://192.168.1.6>
+
+    def test_fileset_path_injection(host):
+        """
+        Verifica se o caminho do FileSet (Task 23) foi injetado corretamente.
+        """
+        # Exemplo para a máquina 192.168.1.7 cujo nodename deve ser validado
+        # Este teste busca o conteúdo substituído pela Task 23
+>       fileset_conf = host.file("/etc/bareos/bareos-dir.d/fileset/").list()
+E       AttributeError: 'GNUFile' object has no attribute 'list'
+
+script3.py:56: AttributeError
+___________ test_nftables_communication_rule[ansible://192.168.1.7] ____________
+
+host = <testinfra.host.Host ansible://192.168.1.7>
+
+    def test_nftables_communication_rule(host):
+        """
+        Valida se a regra do nftables (Task 8) está realmente ativa para o IP do Servidor.
+        """
+        # IP do server-bareos definido no inventário
+        server_ip = "192.168.1.6"
+        ruleset = host.check_output("nft list ruleset")
+    
+        # Verifica se existe a regra permitindo o tráfego vindo especificamente do servidor
+>       assert f"ip saddr {server_ip}" in ruleset
+E       AssertionError: assert 'ip saddr 192.168.1.6' in ''
+
+script3.py:29: AssertionError
+_ test_bareos_config_syntax_integrity[ansible://192.168.1.7-/etc/bareos/bareos-dir.d/client/] _
+
+host = <testinfra.host.Host ansible://192.168.1.7>
+config_path = '/etc/bareos/bareos-dir.d/client/'
+
+    @pytest.mark.parametrize("config_path", [
+        "/etc/bareos/bareos-dir.d/client/",
+        "/etc/bareos/bareos-dir.d/job/",
+        "/etc/bareos/bareos-dir.d/fileset/"
+    ])
+    def test_bareos_config_syntax_integrity(host, config_path):
+        """
+        Valida se as manipulações de 'replace' (Tasks 11-31) não corromperam a sintaxe.
+        Utiliza o próprio binário do Bareos para validar a configuração.
+        """
+        # Verifica se o comando de check de configuração passa
+        # Se um 'replace' falhou ou gerou lixo, este comando retornará erro.
+        check_cmd = host.run("bareos-dir -t")
+>       assert check_cmd.rc == 0, f"Erro de sintaxe na config Bareos: {check_cmd.stderr}"
+E       AssertionError: Erro de sintaxe na config Bareos: sudo: não foi possível resolver máquina vbox-node01: Nome ou serviço desconhecido
+E         /bin/sh: 1: bareos-dir: not found
+E         
+E       assert 127 == 0
+E        +  where 127 = CommandResult(backend=<testinfra.backend.ssh.SshBackend object at 0x7f9712cc8410>, exit_status=127, command=b"sudo /bi...\xadvel resolver m\xc3\xa1quina vbox-node01: Nome ou servi\xc3\xa7o desconhecido\n/bin/sh: 1: bareos-dir: not found\n').rc
+
+script3.py:48: AssertionError
+_ test_bareos_config_syntax_integrity[ansible://192.168.1.7-/etc/bareos/bareos-dir.d/job/] _
+
+host = <testinfra.host.Host ansible://192.168.1.7>
+config_path = '/etc/bareos/bareos-dir.d/job/'
+
+    @pytest.mark.parametrize("config_path", [
+        "/etc/bareos/bareos-dir.d/client/",
+        "/etc/bareos/bareos-dir.d/job/",
+        "/etc/bareos/bareos-dir.d/fileset/"
+    ])
+    def test_bareos_config_syntax_integrity(host, config_path):
+        """
+        Valida se as manipulações de 'replace' (Tasks 11-31) não corromperam a sintaxe.
+        Utiliza o próprio binário do Bareos para validar a configuração.
+        """
+        # Verifica se o comando de check de configuração passa
+        # Se um 'replace' falhou ou gerou lixo, este comando retornará erro.
+        check_cmd = host.run("bareos-dir -t")
+>       assert check_cmd.rc == 0, f"Erro de sintaxe na config Bareos: {check_cmd.stderr}"
+E       AssertionError: Erro de sintaxe na config Bareos: sudo: não foi possível resolver máquina vbox-node01: Nome ou serviço desconhecido
+E         /bin/sh: 1: bareos-dir: not found
+E         
+E       assert 127 == 0
+E        +  where 127 = CommandResult(backend=<testinfra.backend.ssh.SshBackend object at 0x7f9712cc8410>, exit_status=127, command=b"sudo /bi...\xadvel resolver m\xc3\xa1quina vbox-node01: Nome ou servi\xc3\xa7o desconhecido\n/bin/sh: 1: bareos-dir: not found\n').rc
+
+script3.py:48: AssertionError
+_ test_bareos_config_syntax_integrity[ansible://192.168.1.7-/etc/bareos/bareos-dir.d/fileset/] _
+
+host = <testinfra.host.Host ansible://192.168.1.7>
+config_path = '/etc/bareos/bareos-dir.d/fileset/'
+
+    @pytest.mark.parametrize("config_path", [
+        "/etc/bareos/bareos-dir.d/client/",
+        "/etc/bareos/bareos-dir.d/job/",
+        "/etc/bareos/bareos-dir.d/fileset/"
+    ])
+    def test_bareos_config_syntax_integrity(host, config_path):
+        """
+        Valida se as manipulações de 'replace' (Tasks 11-31) não corromperam a sintaxe.
+        Utiliza o próprio binário do Bareos para validar a configuração.
+        """
+        # Verifica se o comando de check de configuração passa
+        # Se um 'replace' falhou ou gerou lixo, este comando retornará erro.
+        check_cmd = host.run("bareos-dir -t")
+>       assert check_cmd.rc == 0, f"Erro de sintaxe na config Bareos: {check_cmd.stderr}"
+E       AssertionError: Erro de sintaxe na config Bareos: sudo: não foi possível resolver máquina vbox-node01: Nome ou serviço desconhecido
+E         /bin/sh: 1: bareos-dir: not found
+E         
+E       assert 127 == 0
+E        +  where 127 = CommandResult(backend=<testinfra.backend.ssh.SshBackend object at 0x7f9712cc8410>, exit_status=127, command=b"sudo /bi...\xadvel resolver m\xc3\xa1quina vbox-node01: Nome ou servi\xc3\xa7o desconhecido\n/bin/sh: 1: bareos-dir: not found\n').rc
+
+script3.py:48: AssertionError
+______________ test_fileset_path_injection[ansible://192.168.1.7] ______________
+
+host = <testinfra.host.Host ansible://192.168.1.7>
+
+    def test_fileset_path_injection(host):
+        """
+        Verifica se o caminho do FileSet (Task 23) foi injetado corretamente.
+        """
+        # Exemplo para a máquina 192.168.1.7 cujo nodename deve ser validado
+        # Este teste busca o conteúdo substituído pela Task 23
+>       fileset_conf = host.file("/etc/bareos/bareos-dir.d/fileset/").list()
+E       AttributeError: 'GNUFile' object has no attribute 'list'
+
+script3.py:56: AttributeError
+=========================== short test summary info ============================
+FAILED script3.py::test_bareos_fd_service_and_perms[ansible://192.168.1.6] - ...
+FAILED script3.py::test_nftables_communication_rule[ansible://192.168.1.6] - ...
+FAILED script3.py::test_fileset_path_injection[ansible://192.168.1.6] - Attri...
+FAILED script3.py::test_nftables_communication_rule[ansible://192.168.1.7] - ...
+FAILED script3.py::test_bareos_config_syntax_integrity[ansible://192.168.1.7-/etc/bareos/bareos-dir.d/client/]
+FAILED script3.py::test_bareos_config_syntax_integrity[ansible://192.168.1.7-/etc/bareos/bareos-dir.d/job/]
+FAILED script3.py::test_bareos_config_syntax_integrity[ansible://192.168.1.7-/etc/bareos/bareos-dir.d/fileset/]
+FAILED script3.py::test_fileset_path_injection[ansible://192.168.1.7] - Attri...
+========================= 8 failed, 6 passed in 7.38s ==========================
