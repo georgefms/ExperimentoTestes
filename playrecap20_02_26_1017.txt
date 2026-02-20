@@ -1,0 +1,129 @@
+
+PLAY [Instala agente do Bareos] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.1.7]
+
+TASK [include_tasks] ***********************************************************
+included: /media/sf_ExperimentoTestes/install-playbook.yaml for 192.168.1.7
+
+TASK [1 -  Instalar lsb-release se necessario] *********************************
+ok: [192.168.1.7]
+
+TASK [2 - coletar insformacoes de pacotes] *************************************
+ok: [192.168.1.7]
+
+TASK [3 - Coletar facts] *******************************************************
+ok: [192.168.1.7]
+
+TASK [4 - Definir nome do script de instalação para Debian] ********************
+ok: [192.168.1.7]
+
+TASK [5 - Copia script de instalação] ******************************************
+skipping: [192.168.1.7]
+
+TASK [6 - Executa o script de instalacao do bareos-client] *********************
+skipping: [192.168.1.7]
+
+TASK [7 - Copiando arquivo de comunicacao com o servidor] **********************
+ok: [192.168.1.7] => (item=bareos-dir.conf)
+ok: [192.168.1.7] => (item=bareos-mon.conf)
+
+TASK [8 - Liberando portas de comunicação Bareos via shell (nftables)] *********
+changed: [192.168.1.7]
+
+PLAY [9 - Configuração dos clientes no server] *********************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.1.6]
+
+TASK [10 - Copia o arquivo do cliente para o /tmp] *****************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [11 - replace name client-fd.conf] ****************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [12 - replace ip client-fd.conf] ******************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [13 - Copia o arquivo para o /etc/bareos/bareos-dir.d/client] *************
+ok: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [14 - Copia do arquivo job para o /tmp] ***********************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [15 - replace name client] ************************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [16 - replace name/agenda jobclient] **************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [17 - Copia para o  /etc/bareos/bareos-dir.d/job] *************************
+ok: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [18 - Copia do arquivo job BD para o /tmp] ********************************
+skipping: [192.168.1.6] => (item=192.168.1.7) 
+skipping: [192.168.1.6]
+
+TASK [19 - replace job BD client] **********************************************
+skipping: [192.168.1.6] => (item=192.168.1.7) 
+skipping: [192.168.1.6]
+
+TASK [20 - Copia para o /etc/bareos/bareos-dir.d/job] **************************
+skipping: [192.168.1.6] => (item=192.168.1.7) 
+skipping: [192.168.1.6]
+
+TASK [21 - Copia do arquivo fileset para o /tmp] *******************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [22 - replace name fileset] ***********************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [23 - replace file path] **************************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [24  - Copia para o /etc/bareos/bareos-dir.d/fileset] *********************
+ok: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [25 - Copia do jobdefs-BD para o /tmp] ************************************
+skipping: [192.168.1.6] => (item=192.168.1.7) 
+skipping: [192.168.1.6]
+
+TASK [26 - replace name jobdefs] ***********************************************
+skipping: [192.168.1.6] => (item=192.168.1.7) 
+skipping: [192.168.1.6]
+
+TASK [27 - Copia para o /etc/bareos/bareos-dir.d/jobdefs/] *********************
+skipping: [192.168.1.6] => (item=192.168.1.7) 
+skipping: [192.168.1.6]
+
+TASK [28 - Copia do jobdefs para o /tmp] ***************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [29 - replace name jobdefs] ***********************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [30 - replace name/agenda jobdefs] ****************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [31 - replace schedule] ***************************************************
+changed: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [32 - Copia para o /etc/bareos/bareos-dir.d/jobdefs/] *********************
+ok: [192.168.1.6] => (item=192.168.1.7)
+
+TASK [33 - Reiniciando o servico do bareos] ************************************
+changed: [192.168.1.6]
+
+PLAY [reinicia servico] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.1.7]
+
+TASK [34 - Reiniciando o servico do bareos] ************************************
+changed: [192.168.1.7]
+
+PLAY RECAP *********************************************************************
+192.168.1.6                : ok=19   changed=14   unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+192.168.1.7                : ok=10   changed=2    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+

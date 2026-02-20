@@ -1,0 +1,247 @@
+---
+- name: Instala agente do Bareos
+  hosts: maquinas_remotas
+  become: True
+  gather_facts: True
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  tasks:
+
+    - include_tasks: install-playbook.yaml
+
+    - name: 7 - Copiando arquivo de comunicacao com o servidor
+      copy:
+        src: ./files/server-config/{{ item }}
+        dest: /etc/bareos/bareos-fd.d/director/
+        owner: bareos
+        group: bareos
+      with_items:
+        - bareos-dir.conf
+        - bareos-mon.conf
+
+    - name: 8 - Liberando portas de comunicação Bareos via shell (nftables)
+      ansible.builtin.shell: |
+        nft add rule inet filter INPUT ip saddr 192.168.1.6 tcp dport { 9102, 9103 } ct state new tcp flags syn accept comment "bareos communication"
+        nft list ruleset > /etc/nftables.conf
+      # O comando abaixo evita que a regra seja adicionada repetidamente se já existir
+      register: nft_output
+      changed_when: "'bareos communication' not in nft_output.stdout"
+
+
+- name: 9 - Configuração dos clientes no server
+  hosts: server-bareos
+  gather_facts: True
+  become: True
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    host: "{{ groups['maquinas_remotas'] }}"
+  tasks:
+
+ ################# client-fd
+    - name: 10 - Copia o arquivo do cliente para o /tmp
+      copy:
+        src: files/client-config/client-fd.conf
+        dest: /tmp/{{ hostvars[item]['ansible_nodename'] }}-fd.conf
+        owner: bareos
+        group: bareos
+      loop: "{{ host }}"
+
+    - name: 11 - replace name client-fd.conf
+      replace:
+        path: /tmp/{{ hostvars[item]['ansible_nodename'] }}-fd.conf
+        regexp: 'default-fd'
+        replace: "{{ hostvars[item]['ansible_nodename'] }}-fd"
+      loop: "{{ host }}"
+
+    - name: 12 - replace ip client-fd.conf
+      replace:
+        path: /tmp/{{ hostvars[item]['ansible_nodename'] }}-fd.conf
+        regexp: '10.222.1.141'
+        replace: "{{ item }}"
+      loop: "{{ host }}"
+
+    - name: 13 - Copia o arquivo para o /etc/bareos/bareos-dir.d/client
+      copy:
+        src: /tmp/{{ hostvars[item]['ansible_nodename'] }}-fd.conf
+        dest: /etc/bareos/bareos-dir.d/client/{{ hostvars[item]['ansible_nodename'] }}-fd.conf
+        remote_src: yes
+        owner: bareos
+        group: bareos
+      loop: "{{ host }}"
+
+#################### job
+    - name: 14 - Copia do arquivo job para o /tmp
+      copy:
+        src:  files/client-config/jobclient.conf
+        dest: /tmp/job{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        owner: bareos
+        group: bareos
+      loop: "{{ host }}"
+
+    - name: 15 - replace name client
+      replace:
+        path: /tmp/job{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda'] }}.conf
+        regexp: 'Client = "client-fd"'
+        replace: Client = "{{ hostvars[item]['ansible_nodename'] }}-fd"
+      loop: "{{ host }}"
+
+    - name: 16 - replace name/agenda jobclient
+      replace:
+        path: /tmp/job{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        regexp: 'client'
+        replace: "{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}"
+      loop: "{{ host }}"
+
+    - name: 17 - Copia para o  /etc/bareos/bareos-dir.d/job
+      copy:
+        src: /tmp/job{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        dest: /etc/bareos/bareos-dir.d/job/job{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        remote_src: yes
+        owner: bareos
+        group: bareos
+      loop: "{{ host }}"
+
+
+#################### jobBD
+    - name: 18 - Copia do arquivo job BD para o /tmp
+      copy:
+        src:  files/client-config/job-{{ hostvars[item]['type']  }}-client.conf
+        dest: /tmp/job-{{ hostvars[item]['type']  }}-{{ hostvars[item]['ansible_nodename'] }}.conf
+        owner: bareos
+        group: bareos
+      when: hostvars[item]['agendaBD'] == "BD" and hostvars[item]['type'] != ""
+      loop: "{{ host }}"
+
+    - name: 19 - replace job BD client
+      replace:
+        path: /tmp/job-{{ hostvars[item]['type']  }}-{{ hostvars[item]['ansible_nodename'] }}.conf
+        regexp: 'client'
+        replace: "{{ hostvars[item]['ansible_nodename'] }}"
+      when: hostvars[item]['agendaBD'] == "BD" and hostvars[item]['type'] != ""
+      loop: "{{ host }}"
+
+    - name: 20 - Copia para o /etc/bareos/bareos-dir.d/job
+      copy:
+        src: /tmp/job-{{ hostvars[item]['type']  }}-{{ hostvars[item]['ansible_nodename'] }}.conf
+        dest: /etc/bareos/bareos-dir.d/job/job-{{ hostvars[item]['type']  }}-{{ hostvars[item]['ansible_nodename'] }}.conf
+        remote_src: yes
+        owner: bareos
+        group: bareos
+      when: hostvars[item]['agendaBD'] == "BD" and hostvars[item]['type'] != ""
+      loop: "{{ host }}"
+
+############# Fileset
+    - name: 21 - Copia do arquivo fileset para o /tmp
+      copy:
+        src: files/client-config/FileClient.conf
+        dest: /tmp/File{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        owner: bareos
+        group: bareos
+      loop: "{{ host }}"
+
+    - name: 22 - replace name fileset
+      replace:
+        path: /tmp/File{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        regexp: 'client'
+        replace: "{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}"       
+      loop: "{{ host }}"
+
+    - name: 23 - replace file path
+      replace:
+        path: /tmp/File{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        regexp: '"/path"'
+        replace: "{{ hostvars[item]['file_set'] }}"
+      loop: "{{ host }}"
+
+    - name: 24  - Copia para o /etc/bareos/bareos-dir.d/fileset
+      copy:
+        src: /tmp/File{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        dest: /etc/bareos/bareos-dir.d/fileset/File{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        remote_src: yes
+        owner: bareos
+        group: bareos
+      loop: "{{ host }}"
+
+############### jobdefs-BD
+    - name: 25 - Copia do jobdefs-BD para o /tmp
+      copy:
+        src: files/client-config/DefaultclientBD.conf
+        dest: /tmp/Default{{ hostvars[item]['ansible_nodename'] }}BD.conf
+        owner: bareos
+        group: bareos
+      when: hostvars[item]['agendaBD'] == "BD" and hostvars[item]['type'] != ""
+      loop: "{{ host }}"
+
+    - name: 26 - replace name jobdefs
+      replace:
+        path: /tmp/Default{{ hostvars[item]['ansible_nodename'] }}BD.conf
+        regexp: 'client'
+        replace: "{{ hostvars[item]['ansible_nodename'] }}"
+      when: hostvars[item]['agendaBD'] == "BD" and hostvars[item]['type'] != ""
+      loop: "{{ host }}"
+
+    - name: 27 - Copia para o /etc/bareos/bareos-dir.d/jobdefs/
+      copy:
+        src: /tmp/Default{{ hostvars[item]['ansible_nodename'] }}BD.conf
+        dest: /etc/bareos/bareos-dir.d/jobdefs/Default{{ hostvars[item]['ansible_nodename'] }}BD.conf
+        remote_src: yes
+        owner: bareos
+        group: bareos
+      when: hostvars[item]['agendaBD'] == "BD" and hostvars[item]['type'] != ""
+      loop: "{{ host }}"
+
+############## jobdefs
+    - name: 28 - Copia do jobdefs para o /tmp
+      copy:
+        src: files/client-config/Defaultclient.conf
+        dest: /tmp/Default{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        owner: bareos
+        group: bareos
+      loop: "{{ host }}"
+
+    - name: 29 - replace name jobdefs
+      replace:
+        path: /tmp/Default{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        regexp: 'client-fd'
+        replace: "{{ hostvars[item]['ansible_nodename'] }}-fd"
+      loop: "{{ host }}"
+
+    - name: 30 - replace name/agenda jobdefs
+      replace:
+        path: /tmp/Default{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        regexp: 'client'
+        replace: "{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}"
+      loop: "{{ host }}"
+
+    - name: 31 - replace schedule
+      replace:
+        path: /tmp/Default{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        regexp: 'mod'
+        replace: "{{ hostvars[item]['agenda'] }}"
+      loop: "{{ host }}"
+
+    - name: 32 - Copia para o /etc/bareos/bareos-dir.d/jobdefs/
+      copy:
+        src: /tmp/Default{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        dest: /etc/bareos/bareos-dir.d/jobdefs/Default{{ hostvars[item]['ansible_nodename'] }}{{ hostvars[item]['agenda']  }}.conf
+        remote_src: yes
+        owner: bareos
+        group: bareos
+      loop: "{{ host }}"
+
+    - name: 33 - Reiniciando o servico do bareos
+      service:
+        name: bareos-dir
+        state: restarted
+
+- name: reinicia servico
+  hosts: maquinas_remotas
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  become: True
+  tasks:
+    - name: 34 - Reiniciando o servico do bareos
+      service:
+        name: bareos-fd
+        state: restarted
+...

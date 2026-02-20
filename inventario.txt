@@ -1,0 +1,16 @@
+#Escolher agenda: Web , Config ou Email ; e agendaBD: vazio ou BD ; e type: mysql ou psql;
+#Nivel de Backup: Nível 1: 1 mês / 30 dias; Nível 2: 2 meses / 60 dias;  Nível 3: 3 meses / 90 dias; e nível 4: 6 meses / 180 dias.
+#Adicionar apenas os dias na variável. Exe.: Cliente Nível 2, adicionar  numb="60"
+#legenda
+#hosts com ## ja estao ativos no servidor
+#os com ### estao com problemas na ativacao
+#os com apenas # sao clientes a serem instalados
+
+[maquinas_remotas]
+192.168.1.7         file_set='"/etc"'      agenda="Config"       agendaBD=""      type=""      numb="90"
+
+[server-bareos]
+192.168.1.6
+
+[all:vars]
+ansible_user=ansible_admin

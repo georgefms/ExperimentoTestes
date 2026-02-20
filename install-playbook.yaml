@@ -1,0 +1,31 @@
+---
+    - name: 1 -  Instalar lsb-release se necessario
+      apt:
+        name: lsb-release
+        state: present
+
+    -  name: 2 - coletar insformacoes de pacotes
+       package_facts:
+
+    -  name: 3 - Coletar facts
+       setup:
+
+#    - name: Verificar instalação do Bareos client
+#      set_fact:
+#        cliente_instalado: "'bareos-client' in ansible_facts.packages"
+
+    - name: 4 - Definir nome do script de instalação para Debian
+      set_fact:
+        install_script: "install-client-{{ ansible_facts['lsb']['codename'] }}.sh"
+      when: ansible_facts['lsb']['id'] == "Debian"
+
+    - name: 5 - Copia script de instalação
+      copy:
+        src: "./files/{{ install_script }}"
+        dest: /tmp/
+      when: not 'bareos-client' in ansible_facts.packages
+
+    - name: 6 - Executa o script de instalacao do bareos-client
+      shell: bash /tmp/{{ install_script }}
+      when: not 'bareos-client' in ansible_facts.packages
+...
