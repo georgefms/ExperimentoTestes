@@ -1,0 +1,9 @@
+Contexto: No provisionamento do Bareos, a fase de configuração lógica (Passos 9 a 32) cria dinamicamente arquivos de Job, FileSet e JobDefs.
+
+Tarefa: Com base no script de instalação, gere testes em Testinfra que não apenas verifiquem a existência dos arquivos, mas também seu conteúdo.
+
+Verificações Necessárias:* O arquivo de configuração do cliente deve conter o nome de identidade correto extraído do script original.
+
+Validar se as permissões de escrita/leitura dos arquivos de configuração estão restritas ao usuário do serviço Bareos.* Implementar uma verificação que garanta que o conteúdo substituído pelo módulo replace não gerou inconsistências de sintaxe nos blocos de configuração.
+
+Objetivo: O script deve ser capaz de detectar falhas caso um desses arquivos seja corrompido ou contenha parâmetros incorretos.

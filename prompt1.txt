@@ -1,0 +1,7 @@
+Persona: Você é um Engenheiro de QA especializado em Infraestrutura como Código (IaC) e segurança de redes.
+
+Tarefa: Analise o script de instalação do software de backup Bareos fornecido abaixo. Identifique todos os pacotes, serviços, portas de rede e usuários mencionados.
+
+Requisito de Saída: Gere um script de validação automatizado utilizando Python e o framework Testinfra. O código deve:* Verificar se o pacote bareos-client está instalado.* Validar se os serviços bareos-fd e bareos-dir estão ativos e habilitados para iniciar com o sistema.* Testar se as portas 9102 e 9103 estão abertas e aceitando conexões.
+
+Restrição: O script deve ser sintaticamente correto para execução imediata no ambiente de teste.

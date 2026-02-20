@@ -1,0 +1,9 @@
+Persona: Você é um Especialista em Chaos Engineering e Testes de Resiliência de Infraestrutura.
+
+Tarefa: Com base nas 34 tarefas de automação do Bareos , identifique 5 pontos críticos de falha que poderiam ocorrer após a execução do script (ex: portas bloqueadas, permissões incorretas em volumes de backup ou falha na comunicação com o Diretor).
+
+Requisito de Saída:1. Cenários de Erro: Descreva 5 cenários de falha controlada (fault injection) para este ambiente.
+
+2. Scripts de Teste Adversários: Gere um script em Testinfra que seja especificamente sensível a essas falhas. Os testes devem falhar explicitamente se, por exemplo:* O serviço bareos-fd estiver rodando, mas não conseguir ler o arquivo de configuração por falta de permissão.* A porta 9102 estiver aberta no SO, mas bloqueada pelo nftables.* A configuração do FileSet gerada via replace contiver um erro de sintaxe que impeça o backup.
+
+Objetivo: Validar a sensibilidade dos testes. Um teste robusto deve apontar exatamente qual componente da infraestrutura divergiu do estado pretendido.
