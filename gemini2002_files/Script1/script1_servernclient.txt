@@ -1,0 +1,107 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0
+rootdir: /media/sf_ExperimentoTestes/gemini2002_files
+plugins: anyio-4.8.0, testinfra-10.2.2
+collected 14 items
+
+script1.py F..F..F....FFF                                                [100%]
+
+=================================== FAILURES ===================================
+_________ test_bareos_client_package_installed[ansible://192.168.1.6] __________
+
+host = <testinfra.host.Host ansible://192.168.1.6>
+
+    def test_bareos_client_package_installed(host):
+        """Verifica se o pacote do cliente Bareos está instalado."""
+        pkg = host.package("bareos-client")
+>       assert pkg.is_installed
+E       assert False
+E        +  where False = <package bareos-client>.is_installed
+
+script1.py:7: AssertionError
+____________ test_bareos_config_permissions[ansible://192.168.1.6] _____________
+
+host = <testinfra.host.Host ansible://192.168.1.6>
+
+    def test_bareos_config_permissions(host):
+        """Garante que os arquivos de configuração pertencem ao usuário bareos."""
+        config = host.file("/etc/bareos/bareos-fd.d/director/bareos-dir.conf")
+        assert config.exists
+>       assert config.user == "bareos"
+E       AssertionError: assert 'root' == 'bareos'
+E         
+E         - bareos
+E         + root
+
+script1.py:24: AssertionError
+______________ test_nftables_rules_applied[ansible://192.168.1.6] ______________
+
+host = <testinfra.host.Host ansible://192.168.1.6>
+
+    def test_nftables_rules_applied(host):
+        """Verifica se a regra de firewall para o Bareos foi inserida."""
+        # Verifica se o comentário inserido na task 8 existe no ruleset ativo
+        cmd = host.run("nft list ruleset")
+>       assert "bareos communication" in cmd.stdout
+E       assert 'bareos communication' in ''
+E        +  where '' = CommandResult(backend=<testinfra.backend.ssh.SshBackend object at 0x7f30b8e70c20>, exit_status=0, command=b"sudo /bin/sh -c 'nft list ruleset'", _stdout=b'', _stderr=b'').stdout
+
+script1.py:47: AssertionError
+____________ test_bareos_dir_service_running[ansible://192.168.1.7] ____________
+
+host = <testinfra.host.Host ansible://192.168.1.7>
+
+    @pytest.mark.server
+    def test_bareos_dir_service_running(host):
+        """Valida se o serviço Director está ativo no servidor."""
+        # Como o serviço é reiniciado na task 33, verificamos sua integridade
+        service = host.service("bareos-dir")
+>       assert service.is_running
+E       assert False
+E        +  where False = <service bareos-dir>.is_running
+
+script1.py:34: AssertionError
+____________ test_bareos_dir_port_listening[ansible://192.168.1.7] _____________
+
+host = <testinfra.host.Host ansible://192.168.1.7>
+
+    @pytest.mark.server
+    def test_bareos_dir_port_listening(host):
+        """Testa se a porta do Director (9103) está aceitando conexões."""
+        socket = host.socket("tcp://0.0.0.0:9103")
+>       assert socket.is_listening
+E       assert False
+E        +  where False = <socket tcp://0.0.0.0:9103>.is_listening
+
+script1.py:41: AssertionError
+______________ test_nftables_rules_applied[ansible://192.168.1.7] ______________
+
+host = <testinfra.host.Host ansible://192.168.1.7>
+
+    def test_nftables_rules_applied(host):
+        """Verifica se a regra de firewall para o Bareos foi inserida."""
+        # Verifica se o comentário inserido na task 8 existe no ruleset ativo
+        cmd = host.run("nft list ruleset")
+>       assert "bareos communication" in cmd.stdout
+E       assert 'bareos communication' in ''
+E        +  where '' = CommandResult(backend=<testinfra.backend.ssh.SshBackend object at 0x7f30b8ec0910>, exit_status=0, command=b"sudo /bin/...err=b'sudo: n\xc3\xa3o foi poss\xc3\xadvel resolver m\xc3\xa1quina vbox-node01: Nome ou servi\xc3\xa7o desconhecido\n').stdout
+
+script1.py:47: AssertionError
+=============================== warnings summary ===============================
+script1.py:29
+  /media/sf_ExperimentoTestes/gemini2002_files/script1.py:29: PytestUnknownMarkWarning: Unknown pytest.mark.server - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.server
+
+script1.py:37
+  /media/sf_ExperimentoTestes/gemini2002_files/script1.py:37: PytestUnknownMarkWarning: Unknown pytest.mark.server - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.server
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED script1.py::test_bareos_client_package_installed[ansible://192.168.1.6]
+FAILED script1.py::test_bareos_config_permissions[ansible://192.168.1.6] - As...
+FAILED script1.py::test_nftables_rules_applied[ansible://192.168.1.6] - asser...
+FAILED script1.py::test_bareos_dir_service_running[ansible://192.168.1.7] - a...
+FAILED script1.py::test_bareos_dir_port_listening[ansible://192.168.1.7] - as...
+FAILED script1.py::test_nftables_rules_applied[ansible://192.168.1.7] - asser...
+=================== 6 failed, 8 passed, 2 warnings in 7.48s ====================
