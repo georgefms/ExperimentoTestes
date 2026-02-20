@@ -1,0 +1,35 @@
+{
+    "_meta": {
+        "hostvars": {
+            "192.168.1.6": {
+                "ansible_user": "ansible_admin"
+            },
+            "192.168.1.7": {
+                "agenda": "Config",
+                "agendaBD": "",
+                "ansible_user": "ansible_admin",
+                "file_set": "/etc",
+                "numb": 90,
+                "type": ""
+            }
+        },
+        "profile": "inventory_legacy"
+    },
+    "all": {
+        "children": [
+            "ungrouped",
+            "maquinas_remotas",
+            "server-bareos"
+        ]
+    },
+    "maquinas_remotas": {
+        "hosts": [
+            "192.168.1.7"
+        ]
+    },
+    "server-bareos": {
+        "hosts": [
+            "192.168.1.6"
+        ]
+    }
+}

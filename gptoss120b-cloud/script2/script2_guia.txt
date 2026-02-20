@@ -1,0 +1,22 @@
+Todos esses arquivos foram realmente criados.
+Pertencem ao usuário bareos e nenhum outro usuário tem permissão de leitura ou escrita (0600).
+O conteúdo contém as substituições corretas (ex.: nome <hostname>-fd, agenda, caminho do fileset, etc.) e não mantém nenhum placeholder (default‑fd, 10.222.1.141, client-fd, client, …).
+Cada arquivo tem a sintaxe “balanceada” (número de { igual ao de }), evitando que o módulo replace tenha quebrado blocos de configuração.
+A proposta abaixo usa Testinfra + Pytest.
+É composta por:
+
+conftest.py – fixture que carrega o inventário Ansible (inventario.txt) e devolve a lista de hosts de maquinas_remotas.
+tests/test_server_config.py – rodado no host do servidor Bareos; verifica todos os arquivos criados dinamicamente.
+tests/test_client_config.py – rodado nos clientes Bareos; verifica que o arquivo de comunicação com o diretor (/etc/bareos/bareos-fd.d/director/*.conf) contém o nome de identidade correto e tem permissões restritas.
+
+Como executar
+
+# Crie um arquivo testinfra.yml apontando para o inventário
+cat > testinfra.yml <<'EOF'
+ansible:
+  host: "{{ inventory_hostname }}"
+  inventory: inventario.txt
+EOF
+
+# Execute os testes (o plugin ansible de testinfra lerá o inventário)
+testinfra -c testinfra.yml

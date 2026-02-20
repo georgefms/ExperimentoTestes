@@ -1,0 +1,3 @@
+ansible:
+  host: "{{ inventory_hostname }}"
+  inventory: inventario.txt
